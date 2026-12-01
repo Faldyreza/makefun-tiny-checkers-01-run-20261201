@@ -10,7 +10,7 @@ for i in range(32):
    if 0<=x2<8 and 0<=y2<8:j.append((d,x2*4+(y2-(x2&1))//2))
  S.append(tuple(s));J.append(tuple(j))
 class AB(Exception):pass
-N=0;B=9000;TT={};M=100000
+N=0;B=16000;TT={};K={};H={};M=100000
 def cp(b,sd,cur,pa,ca,out):
  pc=b[cur];f=0
  for o,l in J[cur]:
@@ -31,12 +31,6 @@ def gn(b,sd):
    for d in S[i]:
     if not b[d] and (abs(p)==2 or (d//4-i//4)*sd>0):o.append(((i,d),()))
  return o
-def st(b,sd):
- for i,p in enumerate(b):
-  if p*sd>0:
-   for d in S[i]:
-    if not b[d] and (abs(p)==2 or (d//4-i//4)*sd>0):return 0
- return 1
 def do(b,m,sd):
  n=list(b);p=n[m[0][0]];n[m[0][0]]=0
  for o in m[1]:n[o]=0
@@ -55,10 +49,10 @@ def qs(b,sd,al,be):
  t=ev(b)*sd
  if t>=be:return be
  if t>al:al=t
- ms=[]
- for i,p in enumerate(b):
-  if p*sd>0:cp(b,sd,i,(i,),(),ms)
- if not ms:return -M if st(b,sd) else al
+ ms=gn(b,sd)
+ if not ms:return -M
+ if not ms[0][1]:return al
+ ms.sort(key=lambda m:-sum(map(abs,map(b.__getitem__,m[1]))))
  for m in ms:
   v=-qs(do(b,m,sd),-sd,-be,-al)
   if v>=be:return be
@@ -77,8 +71,8 @@ def sr(b,sd,d,al,be,pl):
   if al>=be:return e[1]
  ms=gn(b,sd)
  if not ms:return -M+pl
- bm2=e[3] if e else None
- ms.sort(key=lambda m:(0 if m==bm2 else 1,-sum(10*abs(b[o]) for o in m[1])))
+ bm2=e[3] if e else None;kl=K.get(pl,())
+ ms.sort(key=lambda m:(m!=bm2,not m[1],m not in kl,-sum(map(abs,map(b.__getitem__,m[1]))),-H.get((m[0][0],m[0][-1]),0)))
  bs=-M-1;bb=ms[0];fl=2
  for j,m in enumerate(ms):
   nb=do(b,m,sd)
@@ -88,10 +82,16 @@ def sr(b,sd,d,al,be,pl):
   else:v=-sr(nb,-sd,d-1,-be,-al,pl+1)
   if v>bs:bs=v;bb=m
   if v>al:al=v
-  if al>=be:fl=1;break
+  if al>=be:
+   fl=1
+   if not m[1]:
+    q=(m[0][0],m[0][-1]);H[q]=H.get(q,0)+d*d;kl2=K.setdefault(pl,[])
+    if m not in kl2:kl2.insert(0,m);del kl2[2:]
+   break
  if bs<=ao:fl=2
  elif bs>=be:fl=1
  else:fl=0
+ if len(TT)>250000:TT.clear()
  TT[k]=(d,bs,fl,bb)
  return bs
 def bm(b,sd):
@@ -110,6 +110,7 @@ def bm(b,sd):
     else:v=-sr(nb,-sd,d-1,-M-1,-al,1)
     if v>al:al=v;bb=m
    best=bb;ms.remove(bb);ms.insert(0,bb);d+=1
+   if N>B//2:break
   except AB:break
  return best
 def sq(i):
@@ -132,7 +133,7 @@ while 1:
   if s not in lm:
    print('MISMATCH',s,lm,file=sys.stderr);s=lm[0] if lm else None
   if not s:break
-  for t in [s]+[x for x in lm if x!=s]:
+  for t in [s]+lm:
    try:g=post('/move',{'game':n,'move':t});break
    except Exception as e:print('MOVEFAIL',t,e,file=sys.stderr)
   else:break
