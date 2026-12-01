@@ -10,7 +10,7 @@ for i in range(32):
    if 0<=x2<8 and 0<=y2<8:j.append((d,x2*4+(y2-(x2&1))//2))
  S.append(tuple(s));J.append(tuple(j))
 class AB(Exception):pass
-N=0;B=16000;TT={};K={};H={};M=100000
+N=0;B=14000;TT={};K={};H={};M=100000
 def cp(b,sd,cur,pa,ca,out):
  pc=b[cur];f=0
  for o,l in J[cur]:
@@ -46,13 +46,15 @@ def ev(b):
    s+=v if p>0 else -v
  return s
 def qs(b,sd,al,be):
+ global N
+ N+=1
+ if N>B:raise AB
  ms=gn(b,sd)
  if not ms:return -M
  if not ms[0][1]:
   t=ev(b)*sd
   if t>=be:return be
   return t if t>al else al
- ms.sort(key=lambda m:-sum(map(abs,map(b.__getitem__,m[1]))))
  for m in ms:
   v=-qs(do(b,m,sd),-sd,-be,-al)
   if v>=be:return be
