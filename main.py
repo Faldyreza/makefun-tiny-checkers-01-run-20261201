@@ -10,7 +10,7 @@ for i in range(32):
    if 0<=x2<8 and 0<=y2<8:j.append((d,x2*4+(y2-(x2&1))//2))
  S.append(tuple(s));J.append(tuple(j))
 class AB(Exception):pass
-N=0;B=16000;TT={};K={};H={};M=100000;C=0
+N=0;B=16000;TT={};K={};H={};M=100000;W=0
 def cp(b,sd,cur,pa,ca,out):
  pc=b[cur];f=0
  for o,l in J[cur]:
@@ -96,7 +96,7 @@ def sr(b,sd,d,al,be,pl):
  return bs
 def bm(b,sd):
  global N,B
- B=16000 if C<700 else 12000 if C<1100 else 8000
+ B=16000 if W<700 else 12000 if W<1100 else 8000
  ms=gn(b,sd)
  if len(ms)==1:return ms[0]
  best=ms[0];d=1
@@ -135,6 +135,7 @@ while 1:
    print('MISMATCH',s,lm,file=sys.stderr);s=lm[0] if lm else None
   if not s:break
   for t in [s]+lm:
-   try:g=post('/move',{'game':n,'move':t});C+=1;break
-   except Exception as e:print('MOVEFAIL',t,e,file=sys.stderr)
+   try:g=post('/move',{'game':n,'move':t})
+   except Exception as e:print('MOVEFAIL',t,e,file=sys.stderr);continue
+   W+=1;break
   else:break
