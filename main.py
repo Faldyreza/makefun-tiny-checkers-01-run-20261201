@@ -41,7 +41,7 @@ def ev(b):
  for i,p in enumerate(b):
   if p:
    r=i//4;f=2*(i%4)+(r&1);a=r if p>0 else 7-r
-   if abs(p)==1:v=100+7*a+(6 if 2<=f<=5 else 0)+(10 if not a else 0)
+   if abs(p)==1:v=100+7*a+(6 if 2<=f<=5 else 0)
    else:v=300+(8 if 2<=f<=5 and 2<=r<=5 else 0)
    s+=v if p>0 else -v
  return s
@@ -52,6 +52,7 @@ def qs(b,sd,al,be):
   t=ev(b)*sd
   if t>=be:return be
   return t if t>al else al
+ ms.sort(key=lambda m:-len(m[1]))
  for m in ms:
   v=-qs(do(b,m,sd),-sd,-be,-al)
   if v>=be:return be
@@ -96,7 +97,7 @@ def sr(b,sd,d,al,be,pl):
  return bs
 def bm(b,sd):
  global N,B
- B=16000 if W<700 else 12000 if W<1100 else 8000
+ B=16000 if W<1000 else 12000 if W<1400 else 8000
  ms=gn(b,sd)
  if len(ms)==1:return ms[0]
  best=ms[0];d=1
@@ -117,7 +118,7 @@ def bm(b,sd):
 def sq(i):
  r=i//4;f=2*(i%4)+(r&1);return chr(97+f)+str(r+1)
 def post(p,o):
- q=u.Request(U+p,data=json.dumps(o).encode(),headers={'Content-Type':'application/json'})
+ q=u.Request(U+p,data=json.dumps(o).encode())
  with u.urlopen(q,timeout=9) as x:return json.load(x)
 C={'.':0,'b':1,'B':2,'w':-1,'W':-2}
 while 1:
