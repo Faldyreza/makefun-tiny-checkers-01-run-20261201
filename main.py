@@ -16,7 +16,7 @@ def cp(b,sd,cur,pa,ca,out):
  for o,l in J[cur]:
   v=b[o]
   if v and v*sd<0 and not b[l] and (abs(pc)==2 or (l//4-cur//4)*sd>0):
-   f=1;b[cur]=0;b[o]=0;cr=abs(pc)==1 and l//4==(7 if sd>0 else 0);b[l]=2*sd if cr else pc
+   f=1;b[cur]=0;b[o]=0;cr=abs(pc)==1 and l//4==7*(sd>0);b[l]=2*sd if cr else pc
    if cr:out.append((pa+(l,),ca+(o,)))
    else:cp(b,sd,l,pa+(l,),ca+(o,),out)
    b[cur]=pc;b[o]=v;b[l]=0
@@ -34,24 +34,24 @@ def gn(b,sd):
 def do(b,m,sd):
  n=list(b);p=n[m[0][0]];n[m[0][0]]=0
  for o in m[1]:n[o]=0
- e=m[0][-1];n[e]=2*sd if abs(p)==1 and e//4==(7 if sd>0 else 0) else p
+ e=m[0][-1];n[e]=2*sd if abs(p)==1 and e//4==7*(sd>0) else p
  return n
 def ev(b):
  s=0
  for i,p in enumerate(b):
   if p:
    r=i//4;f=2*(i%4)+(r&1);a=r if p>0 else 7-r
-   if abs(p)==1:v=100+7*a+(6 if 2<=f<=5 else 0)+(10 if a==0 else 0)
+   if abs(p)==1:v=100+7*a+(6 if 2<=f<=5 else 0)+(10 if not a else 0)
    else:v=300+(8 if 2<=f<=5 and 2<=r<=5 else 0)
    s+=v if p>0 else -v
  return s
 def qs(b,sd,al,be):
- t=ev(b)*sd
- if t>=be:return be
- if t>al:al=t
  ms=gn(b,sd)
  if not ms:return -M
- if not ms[0][1]:return al
+ if not ms[0][1]:
+  t=ev(b)*sd
+  if t>=be:return be
+  return t if t>al else al
  ms.sort(key=lambda m:-sum(map(abs,map(b.__getitem__,m[1]))))
  for m in ms:
   v=-qs(do(b,m,sd),-sd,-be,-al)
@@ -72,12 +72,13 @@ def sr(b,sd,d,al,be,pl):
  ms=gn(b,sd)
  if not ms:return -M+pl
  bm2=e[3] if e else None;kl=K.get(pl,())
- ms.sort(key=lambda m:(m!=bm2,not m[1],m not in kl,-sum(map(abs,map(b.__getitem__,m[1]))),-H.get((m[0][0],m[0][-1]),0)))
+ ms.sort(key=lambda m:(m!=bm2,not m[1],m not in kl,-sum(map(abs,map(b.__getitem__,m[1]))),-H.get(m[0][0]*32+m[0][-1],0)))
  bs=-M-1;bb=ms[0];fl=2
  for j,m in enumerate(ms):
   nb=do(b,m,sd)
   if j:
-   v=-sr(nb,-sd,d-1,-al-1,-al,pl+1)
+   r=d-2 if not m[1] and j>2 and d>2 else d-1
+   v=-sr(nb,-sd,r,-al-1,-al,pl+1)
    if al<v<be:v=-sr(nb,-sd,d-1,-be,-al,pl+1)
   else:v=-sr(nb,-sd,d-1,-be,-al,pl+1)
   if v>bs:bs=v;bb=m
@@ -85,7 +86,7 @@ def sr(b,sd,d,al,be,pl):
   if al>=be:
    fl=1
    if not m[1]:
-    q=(m[0][0],m[0][-1]);H[q]=H.get(q,0)+d*d;kl2=K.setdefault(pl,[])
+    q=m[0][0]*32+m[0][-1];H[q]=H.get(q,0)+d*d;kl2=K.setdefault(pl,[])
     if m not in kl2:kl2.insert(0,m);del kl2[2:]
    break
  if bs<=ao:fl=2
